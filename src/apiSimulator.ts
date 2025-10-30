@@ -17,6 +17,20 @@ interface SalesReport {
     averagePrice: number;
 }
 
+class NetworkError extends Error {
+    constructor(message: string) {
+        super(message);
+        this.name = "NetworkError";
+    }
+}
+
+class DataError extends Error {
+    constructor(message: string) {
+        super(message);
+        this.name = "DataError";
+    }
+}
+
 export const fetchProductCatalog = (): Promise<Product[]> => {
     return new Promise((resolve, reject) => {
     setTimeout(() => {
@@ -44,7 +58,7 @@ export const fetchProductReviews = (productId: number): Promise<Review[]> => {
         ];
         resolve(reviews.filter((review) => review.productId === productId));
         } else {
-        reject(`Failed to fetch reviews for product ID ${productId}`);
+        reject(new DataError(`Failed to fetch reviews for product ID ${productId}`));
         }
     }, 1500);
     });
@@ -60,7 +74,7 @@ export const fetchSalesReport = (): Promise<SalesReport> => {
             averagePrice: 3.33
         });
         } else {
-        reject("Failed to fetch sales report");
+        reject(new NetworkError("Failed to fetch sales report"));
         }
     }, 1000);
     });
