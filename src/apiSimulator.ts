@@ -1,30 +1,30 @@
 
-interface Product {
+export interface Product {
     id: number;
     name: string;
     price: number;
 }
 
-interface Review {
+export interface Review {
     productId: number;
     reviewer: string;
     comment: string;
 }
 
-interface SalesReport {
+export interface SalesReport {
     totalSales: number;
     unitsSold: number;
     averagePrice: number;
 }
 
-class NetworkError extends Error {
+export class NetworkError extends Error {
     constructor(message: string) {
         super(message);
         this.name = "NetworkError";
     }
 }
 
-class DataError extends Error {
+export class DataError extends Error {
     constructor(message: string) {
         super(message);
         this.name = "DataError";
@@ -78,4 +78,35 @@ export const fetchSalesReport = (): Promise<SalesReport> => {
         }
     }, 1000);
     });
+}
+
+    export const apiSim = async (): Promise<void> => {
+    try {
+        console.log("Fetching products...");
+        const products: Product[] = await fetchProductCatalog();
+        console.log(`Product Catalog: ${products}`);
+
+        for ( const product of products) {
+            try {
+                const reviews: Review[] = await fetchProductReviews(product.id);
+                console.log(`Reviews for ${product.name}: ${reviews}`);
+            } catch (error: any) {
+                console.error(`Error fetching reviews for ${product.name} with id: ${product.id}.`)
+            }
+        }
+
+        const salesReport = await fetchSalesReport();
+        console.log(`Sales Report: ${salesReport}`);
+
+    } catch (error: any) {
+        if (error instanceof DataError) {
+            console.error(`Data Error: ${error.message}`);
+        } else if (error instanceof NetworkError) {
+            console.error(`Network Error: ${error.message}`);
+        } else {
+            console.error(`An unexpected error occurred: ${error.message}`);
+        }
+    } finally {
+        console.log('Nothing left to call!')
+    }
 }
